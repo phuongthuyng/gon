@@ -188,6 +188,22 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
+  render:
+    name: Deploy to Render
+    # Render reads the repository by its public URL, so it does not see new commits by itself.
+    # Needs the repository secret RENDER_DEPLOY_HOOK; without it the job does nothing.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [e2e, security]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Trigger deploy hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK is not set, skipping."; exit 0; fi
+          curl -fsS -o /dev/null --retry 3 -X POST "$HOOK"
+
   deploy:
     name: Deploy to VPS
     # Turn on by creating the repository variable DEPLOY_ENABLED=true (Settings → Secrets and variables → Actions → Variables).
