@@ -1,0 +1,23 @@
+# Render Blueprint: the whole app (Gon.Server) as one free web service.
+# Database: any PostgreSQL, e.g. Neon free tier. Redis is not needed.
+services:
+  - type: web
+    name: gon
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./deploy/Dockerfile.single
+    dockerContext: .
+    healthCheckPath: /health/live
+    envVars:
+      - key: ConnectionStrings__Postgres
+        sync: false # paste the Neon connection string when creating the Blueprint
+      - key: Jwt__SigningKey
+        generateValue: true
+      - key: Analytics__VisitorSalt
+        generateValue: true
+      - key: Auth__SecureCookies
+        value: "true"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production

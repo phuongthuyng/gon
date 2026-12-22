@@ -1,0 +1,33 @@
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+# Expo
+.expo/
+apps/mobile/ios/
+apps/mobile/android/
+web-build/
+# Env & secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.pem
+*.mmdb
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Database dumps written by the production backup container
+backups/

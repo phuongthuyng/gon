@@ -1,0 +1,18 @@
+# Caddy terminates HTTPS (free Let's Encrypt certificates, renewed automatically)
+# and forwards everything to the Gọn gateway.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN}, www.{$DOMAIN} {
+	@www host www.{$DOMAIN}
+	redir @www https://{$DOMAIN}{uri} permanent
+
+	encode zstd gzip
+	reverse_proxy gateway:8080
+}
+
+# Optional separate short domain (e.g. gon.to). When SHORT_DOMAIN is unset this block is a harmless placeholder.
+{$SHORT_DOMAIN:http://short.invalid} {
+	reverse_proxy gateway:8080
+}

@@ -1,0 +1,16 @@
+# Only used by deploy/Dockerfile.single (build context = repository root).
+.git
+.github
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/*.user
+**/.env
+**/.env.*
+apps/mobile
+apps/web/e2e
+apps/web/playwright-report
+apps/web/test-results
+backend/tests
+backups
