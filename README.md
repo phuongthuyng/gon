@@ -82,13 +82,13 @@
 - CSV export and a weekly email report.
 
 **QR codes and link-in-bio**
-- QR designer: colours, dot styles, your own logo, PNG or SVG download.
+- QR designer: colours, dot styles, custom logo, PNG or SVG download.
 - Link-in-bio pages at `gon-link.tech/@handle`, with themes and a live phone preview.
   Link-preview bots get a server-rendered Open Graph page, so the card looks right on Facebook and Zalo.
 
 **Accounts**
 - Email and password with verification, or Google sign-in.
-- Two-factor authentication (TOTP) with recovery codes, and a list of active sessions you can sign out.
+- Two-factor authentication (TOTP) with recovery codes, and a list of active sessions with remote sign-out.
 - Cloudflare Turnstile on sign-up, sign-in and guest shortening.
 
 **For developers**
@@ -218,7 +218,7 @@ gon/
 
 ## Run it locally
 
-Requirements: Docker. For development without Docker you also need the .NET 10 SDK and Node 22.
+Requirements: Docker. Development without Docker also needs the .NET 10 SDK and Node 22.
 
 ### Everything in Docker
 
@@ -226,7 +226,7 @@ Requirements: Docker. For development without Docker you also need the .NET 10 S
 cp .env.example .env
 ```
 
-Set `POSTGRES_PASSWORD` and `JWT_SIGNING_KEY` in `.env`. You can generate a random value with:
+Set `POSTGRES_PASSWORD` and `JWT_SIGNING_KEY` in `.env`. A random value can be generated with:
 
 ```bash
 openssl rand -base64 48
@@ -252,7 +252,7 @@ Start the databases:
 docker compose up -d postgres redis
 ```
 
-Set these variables in each backend terminal, with your own values:
+Each backend terminal needs these variables:
 
 ```bash
 export ConnectionStrings__Postgres="Host=localhost;Database=gon;Username=gon;Password=<POSTGRES_PASSWORD>"
@@ -286,7 +286,7 @@ Mobile app:
 cd apps/mobile && npm ci && cp .env.example .env && npx expo start
 ```
 
-On a real phone, set `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` to your computer's LAN address, for example `http://192.168.1.10:8080`.
+On a real phone, set `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` to the computer's LAN address, for example `http://192.168.1.10:8080`.
 
 ### Tests
 
@@ -350,4 +350,4 @@ The full list with comments is in [`.env.example`](.env.example).
 
 ## License
 
-Personal portfolio project. You are welcome to read the code and borrow ideas.
+Personal portfolio project, published for reading and reference.
