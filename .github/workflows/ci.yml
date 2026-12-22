@@ -204,6 +204,32 @@ jobs:
           if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK is not set, skipping."; exit 0; fi
           curl -fsS -o /dev/null --retry 3 -X POST "$HOOK"
 
+  vercel:
+    name: Deploy web to Vercel
+    # Vercel builds the web app with its own environment variables; CI only sends the source.
+    # Needs the repository secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID; without them the job does nothing.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [e2e, security]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Run from the repository root: the project's Root Directory setting (apps/web) picks the folder.
+      - name: Deploy to production
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Vercel secrets are not set, skipping."; exit 0
+          fi
+          npx --yes vercel@69 deploy --prod --yes --token "$VERCEL_TOKEN"
+
   deploy:
     name: Deploy to VPS
     # Turn on by creating the repository variable DEPLOY_ENABLED=true (Settings → Secrets and variables → Actions → Variables).
