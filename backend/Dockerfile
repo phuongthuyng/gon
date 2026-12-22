@@ -1,7 +1,7 @@
 # One Dockerfile for all backend services: docker build --build-arg SERVICE=Gon.UrlService -f backend/Dockerfile backend
 # The build stage always runs on the CI machine's own architecture (no emulation); the output is
 # framework-dependent IL, so the same files run on amd64 and arm64 (e.g. Oracle Ampere) runtime images.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG SERVICE
 WORKDIR /src
 COPY Gon.sln ./
