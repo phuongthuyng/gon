@@ -26,6 +26,10 @@ updates:
     groups:
       actions: { patterns: ["*"] }
 
+  # New major runtimes (.NET, Node) are upgraded on purpose, together with the code, not by a bot.
   - package-ecosystem: docker
     directories: [/backend, /apps/web, /deploy]
     schedule: { interval: weekly, day: monday }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
