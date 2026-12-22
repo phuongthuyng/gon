@@ -2,7 +2,7 @@
 # Made for small or free hosts (e.g. Render free: one service, 512 MB). Needs only PostgreSQL; Redis is optional.
 #   docker build -f deploy/Dockerfile.single -t gon-single .
 
-FROM --platform=$BUILDPLATFORM node:22-alpine AS web
+FROM --platform=$BUILDPLATFORM node:26-alpine AS web
 WORKDIR /web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
