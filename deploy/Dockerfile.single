@@ -1,0 +1,36 @@
+# Whole app in one container: web (static files) + auth + URL modules in a single .NET process.
+# Made for small or free hosts (e.g. Render free: one service, 512 MB). Needs only PostgreSQL; Redis is optional.
+#   docker build -f deploy/Dockerfile.single -t gon-single .
+
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web
+WORKDIR /web
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY apps/web/ .
+# Public, non-secret build-time settings.
+ARG VITE_SENTRY_DSN
+ARG VITE_POSTHOG_KEY
+ARG VITE_SHORT_HOST
+ARG VITE_RELEASE
+RUN npm run build
+
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+WORKDIR /src
+COPY backend/src/Gon.ServiceDefaults/Gon.ServiceDefaults.csproj src/Gon.ServiceDefaults/
+COPY backend/src/Gon.AuthService/Gon.AuthService.csproj src/Gon.AuthService/
+COPY backend/src/Gon.UrlService/Gon.UrlService.csproj src/Gon.UrlService/
+COPY backend/src/Gon.Server/Gon.Server.csproj src/Gon.Server/
+RUN dotnet restore src/Gon.Server/Gon.Server.csproj
+COPY backend/src/ src/
+RUN dotnet publish src/Gon.Server/Gon.Server.csproj -c Release -o /app --no-restore /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    DOTNET_gcServer=0 \
+    DOTNET_GCConserveMemory=5
+WORKDIR /app
+COPY --from=api /app .
+COPY --from=web /web/dist ./wwwroot
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Gon.Server.dll"]

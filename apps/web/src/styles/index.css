@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/be-vietnam-pro/800.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+/* Design tokens from the Gọn Figma file (variables collection "Gọn / Tokens"). */
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-brand: #6a55ff;
+  --color-brand-hover: #5a3ff0;
+  --color-brand-strong: #170f40;
+  --color-brand-subtle: #f1efff;
+  --color-accent: #c9f04a;
+  --color-accent-subtle: #ecfcb0;
+  --color-canvas: #f6f6fa;
+  --color-surface: #ffffff;
+  --color-success-subtle: #e9fbf1;
+  --color-info-subtle: #eaf4ff;
+  --color-warning-subtle: #fff7e6;
+  --color-danger-subtle: #feecec;
+
+  --color-fg: #0d0d1a;
+  --color-fg-secondary: #55556a;
+  --color-fg-tertiary: #9d9db0;
+  --color-fg-brand: #5a3ff0;
+  --color-fg-success: #087443;
+  --color-fg-info: #175cd3;
+  --color-fg-warning: #b45309;
+  --color-fg-danger: #b42318;
+  --color-fg-on-accent: #0d0d1a;
+
+  --color-line: #e1e1ea;
+  --color-line-strong: #c9c9d6;
+  --color-danger: #d92d20;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-xs: 0 1px 2px #1717290f;
+  --shadow-sm: 0 1px 3px #17172914, 0 1px 2px #1717290a;
+  --shadow-lg: 0 12px 24px -4px #1717291a, 0 4px 8px -4px #1717290a;
+  --shadow-xl: 0 24px 48px -12px #17172929;
+  --shadow-brand: 0 12px 32px -8px #6a55ff59;
+
+  --text-display: 72px;
+  --text-display--line-height: 80px;
+  --text-display--letter-spacing: -3px;
+  --text-h1: 40px;
+  --text-h1--line-height: 48px;
+  --text-h1--letter-spacing: -2px;
+  --text-h2: 32px;
+  --text-h2--line-height: 40px;
+  --text-h2--letter-spacing: -1.5px;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h3--letter-spacing: -1px;
+  --text-h4: 20px;
+  --text-h4--line-height: 28px;
+  --text-h4--letter-spacing: -0.5px;
+
+  --animate-in: fade-in 160ms ease-out;
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-canvas text-fg font-sans antialiased;
+    font-feature-settings: 'ss01';
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+  ::selection {
+    @apply bg-accent text-fg;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-[1200px] px-5 md:px-8;
+}
+
+@utility overline {
+  @apply text-xs font-semibold tracking-[0.08em] uppercase;
+}
+
+/* ---------- Landing page motion ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, -40px) scale(1.12); }
+  66% { transform: translate(-40px, 30px) scale(0.92); }
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+@keyframes sheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(320%) skewX(-20deg); } }
+@keyframes ping-soft { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes border-spin { to { --angle: 360deg; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.draw-x { transform-origin: left center; animation: draw-x 0.8s cubic-bezier(0.65, 0, 0.35, 1) both; animation-delay: var(--d, 0ms); }
+.grow-y { transform-origin: bottom center; animation: grow-y 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.float-y { animation: float-y 6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.blob { animation: blob-drift 18s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: caret-blink 1s steps(1) infinite; }
+.ping-dot { position: relative; }
+.ping-dot::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.sheen { position: relative; overflow: hidden; isolation: isolate; }
+.sheen::after { content: ''; position: absolute; inset: 0; width: 35%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); animation: sheen 3.2s ease-in-out 1.5s infinite; pointer-events: none; }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+.glow-border { position: relative; }
+.glow-border::before {
+  content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: inherit;
+  background: conic-gradient(from var(--angle), #6a55ff, #d4f74c, #6a55ff 40%, #b9adff, #6a55ff);
+  animation: border-spin 6s linear infinite;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+.lift { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s, border-color 0.35s; }
+.lift:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -18px rgb(80 60 220 / 0.35); }
+.lift:hover .lift-icon { transform: rotate(-8deg) scale(1.12); }
+.lift-icon { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .draw-x, .grow-y, .float-y, .blob, .marquee, .caret, .ping-dot::after, .sheen::after, .glow-border::before { animation: none !important; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .lift, .lift-icon { transition: none; }
+}

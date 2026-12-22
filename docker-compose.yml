@@ -1,0 +1,118 @@
+# Full local stack: docker compose up --build  →  http://localhost:8080
+# Copy .env.example to .env first and fill in at least JWT_SIGNING_KEY and POSTGRES_PASSWORD.
+name: gon
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+  ConnectionStrings__Postgres: ${DATABASE_URL:-Host=postgres;Database=gon;Username=gon;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}}
+  ConnectionStrings__Redis: ${REDIS_URL:-redis:6379}
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env (at least 32 characters)}
+  Turnstile__SecretKey: ${TURNSTILE_SECRET_KEY:-}
+  Sentry__Dsn: ${SENTRY_DSN_BACKEND:-}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}
+  OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-15000}
+  Cors__AllowedOrigins: ${PUBLIC_URL:-http://localhost:8080}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gon
+      POSTGRES_USER: gon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gon -d gon"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  auth:
+    build: { context: backend, dockerfile: Dockerfile, args: { SERVICE: Gon.AuthService } }
+    image: ${IMAGE_PREFIX:-gon}/auth:${IMAGE_TAG:-local}
+    environment:
+      <<: *dotnet-env
+      App__PublicUrl: ${PUBLIC_URL:-http://localhost:8080}
+      Auth__SecureCookies: ${SECURE_COOKIES:-false}
+      Google__ClientIds: ${GOOGLE_CLIENT_IDS:-}
+      Google__ClientId: ${GOOGLE_WEB_CLIENT_ID:-}
+      Turnstile__SiteKey: ${TURNSTILE_SITE_KEY:-}
+      Resend__ApiKey: ${RESEND_API_KEY:-}
+      Resend__From: ${EMAIL_FROM:-Gọn <no-reply@gon.vn>}
+      Email__From: ${EMAIL_FROM:-}
+      Brevo__ApiKey: ${BREVO_API_KEY:-}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      PayOS__ClientId: ${PAYOS_CLIENT_ID:-}
+      PayOS__ApiKey: ${PAYOS_API_KEY:-}
+      PayOS__ChecksumKey: ${PAYOS_CHECKSUM_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  url:
+    build: { context: backend, dockerfile: Dockerfile, args: { SERVICE: Gon.UrlService } }
+    image: ${IMAGE_PREFIX:-gon}/url:${IMAGE_TAG:-local}
+    environment:
+      <<: *dotnet-env
+      Links__ShortBaseUrl: ${SHORT_URL:-http://localhost:8080}
+      Links__WebBaseUrl: ${PUBLIC_URL:-http://localhost:8080}
+      SafeBrowsing__ApiKey: ${SAFE_BROWSING_API_KEY:-}
+      GeoIp__DatabasePath: ${GEOIP_DB_PATH:-}
+      Analytics__VisitorSalt: ${VISITOR_SALT:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      auth: { condition: service_started } # auth runs its migrations first; url has its own schema
+    restart: unless-stopped
+
+  web:
+    build:
+      context: apps/web
+      args:
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        VITE_POSTHOG_KEY: ${VITE_POSTHOG_KEY:-}
+        VITE_SHORT_HOST: ${SHORT_HOST:-}
+    image: ${IMAGE_PREFIX:-gon}/web:${IMAGE_TAG:-local}
+    restart: unless-stopped
+
+  gateway:
+    build: { context: backend, dockerfile: Dockerfile, args: { SERVICE: Gon.Gateway } }
+    image: ${IMAGE_PREFIX:-gon}/gateway:${IMAGE_TAG:-local}
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      Services__Auth: http://auth:8080
+      Services__Url: http://url:8080
+      Services__Web: http://web:8080
+      Proxy__TrustCloudflare: ${TRUST_CLOUDFLARE:-false}
+      Sentry__Dsn: ${SENTRY_DSN_BACKEND:-}
+    ports: ["${PORT:-8080}:8080"]
+    depends_on: [auth, url, web]
+    restart: unless-stopped
+
+  # Grafana + Prometheus + Tempo + Loki in one container, for trying the dashboard locally:
+  #   OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 docker compose --profile observability up --build
+  # then open http://localhost:3000 (admin / admin) and import deploy/grafana/gon-dashboard.json.
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    profiles: [observability]
+    ports: ["3000:3000"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

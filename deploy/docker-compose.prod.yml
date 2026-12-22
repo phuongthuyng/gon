@@ -1,0 +1,51 @@
+# Production override for a single VPS (e.g. Hostinger KVM).
+# Used together with the main file (run from the repo/app directory):
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+# Images are pulled from GHCR (built by CI); nothing is built on the server.
+services:
+  auth:
+    pull_policy: always
+  url:
+    pull_policy: always
+  web:
+    pull_policy: always
+  gateway:
+    pull_policy: always
+    # Only Caddy talks to the gateway; it is not reachable from the internet directly.
+    ports: !override ["127.0.0.1:8080:8080"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env (e.g. gon.vn)}
+      SHORT_DOMAIN: ${SHORT_DOMAIN:-http://short.invalid}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env (Let's Encrypt expiry notices)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [gateway]
+
+  # Nightly database dump, kept for 14 days in ./backups on the host.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["./backups:/backups"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          pg_dump -h postgres -U gon -d gon -Fc -f /backups/gon-$$(date +%F).dump && echo "backup ok $$(date)"
+          find /backups -name 'gon-*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  caddy_data:
+  caddy_config:

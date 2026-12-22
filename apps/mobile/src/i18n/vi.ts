@@ -1,0 +1,86 @@
+const vi = {
+  common: {
+    appName: 'Gọn', login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất', cancel: 'Huỷ', save: 'Lưu thay đổi',
+    close: 'Đóng', copy: 'Sao chép', copied: 'Đã sao chép!', share: 'Chia sẻ', delete: 'Xoá', edit: 'Sửa', retry: 'Thử lại',
+    loading: 'Đang tải…', or: 'hoặc', email: 'Email', password: 'Mật khẩu', fullName: 'Họ và tên', continue: 'Tiếp tục',
+    somethingWrong: 'Đã có lỗi xảy ra. Vui lòng thử lại.', networkError: 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.',
+    upgradePro: 'Nâng cấp Pro', proBadge: 'PRO', language: 'Ngôn ngữ', seeAll: 'Xem tất cả', done: 'Xong',
+  },
+  tabs: { home: 'Trang chủ', links: 'Link', stats: 'Thống kê', account: 'Tài khoản', create: 'Tạo link' },
+  landing: {
+    badge: 'Mới · Thống kê theo thời gian thực',
+    title1: 'Rút gọn link.', title2: 'Đo từng cú nhấp.',
+    subtitle: 'Link gọn, dễ nhớ, kèm mã QR và thống kê theo nguồn, thiết bị, địa điểm.',
+    getStarted: 'Bắt đầu miễn phí', haveAccount: 'Tôi đã có tài khoản',
+    f1: 'Alias tuỳ chỉnh dễ nhớ', f2: 'Mã QR màu thương hiệu', f3: 'Biết khách đến từ Zalo, Facebook, TikTok',
+  },
+  auth: {
+    twoFactorTitle: 'Xác thực 2 lớp', twoFactorSubtitle: 'Nhập mã 6 số từ ứng dụng xác thực (Google Authenticator…).', twoFactorRecoverySubtitle: 'Nhập một mã khôi phục bạn đã lưu.', authCode: 'Mã xác thực', recoveryCode: 'Mã khôi phục', verify: 'Xác nhận', useRecovery: 'Dùng mã khôi phục', useAuthApp: 'Dùng ứng dụng xác thực',
+    welcomeBack: 'Chào mừng trở lại!', loginSubtitle: 'Đăng nhập để quản lý link và xem thống kê.',
+    createAccount: 'Tạo tài khoản Gọn', registerSubtitle: 'Miễn phí mãi mãi cho 50 link mỗi tháng.',
+    withGoogle: 'Tiếp tục với Google', orEmail: 'hoặc dùng email', forgot: 'Quên mật khẩu?',
+    noAccount: 'Chưa có tài khoản?', hasAccount: 'Đã có tài khoản?', passwordHint: 'Ít nhất 8 ký tự, gồm chữ và số.',
+    agree: 'Bằng việc đăng ký, bạn đồng ý với Điều khoản và Chính sách bảo mật của Gọn.',
+    forgotTitle: 'Quên mật khẩu', forgotSubtitle: 'Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.',
+    sendLink: 'Gửi liên kết', forgotSent: 'Nếu email tồn tại, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút. Hãy kiểm tra cả hộp thư Spam.',
+    verifyBanner: 'Hãy xác nhận email để bảo vệ tài khoản.', resend: 'Gửi lại', resent: 'Đã gửi lại email xác nhận.',
+    captcha: 'Xác minh bạn không phải robot',
+  },
+  validation: {
+    required: 'Vui lòng nhập thông tin này.', email: 'Email không hợp lệ.', passwordMin: 'Mật khẩu cần ít nhất 8 ký tự.',
+    passwordLetterDigit: 'Mật khẩu cần có cả chữ và số.', url: 'Đường dẫn không hợp lệ.',
+    alias: 'Alias chỉ gồm chữ thường không dấu, số và dấu gạch ngang.', aliasLength: 'Alias cần dài 3–50 ký tự.',
+    max: 'Tối đa {{max}} ký tự.', passwordsMismatch: 'Mật khẩu nhập lại không khớp.',
+  },
+  home: {
+    greeting: 'Xin chào, {{name}} 👋', subtitle: 'Tình hình các link của bạn hôm nay',
+    totalClicks: 'Tổng lượt nhấp', clicksToday: '+{{count}} hôm nay', totalLinks: 'Link đã tạo', activeLinks: '{{count}} đang hoạt động',
+    quota: 'Đã dùng {{used}}/{{limit}} link tháng này', recent: 'Link gần đây', search: 'Tìm link…',
+    emptyTitle: 'Chưa có link nào', emptyDesc: 'Nhấn nút + để rút gọn link đầu tiên của bạn.',
+  },
+  links: {
+    title: 'Link của tôi', all: 'Tất cả', active: 'Hoạt động', expiring: 'Sắp hết hạn', expired: 'Hết hạn', disabled: 'Bị khoá',
+    sortNewest: 'Mới nhất', sortClicks: 'Nhiều nhấp', clicks: '{{count}} lượt nhấp', noResults: 'Không tìm thấy link phù hợp.',
+    created: 'Tạo {{date}}', expires: 'Hết hạn {{date}}', protected: 'Có mật khẩu',
+  },
+  create: {
+    title: 'Tạo link mới', editTitle: 'Sửa link', url: 'Đường dẫn gốc', urlPlaceholder: 'https://…', paste: 'Dán',
+    linkTitle: 'Tiêu đề (tuỳ chọn)', titlePlaceholder: 'VD: Khuyến mãi Tết', alias: 'Alias tuỳ chỉnh', aliasPlaceholder: 'khuyen-mai-tet',
+    aliasAvailable: 'Alias có thể dùng', aliasTaken: 'Alias đã được dùng', expiry: 'Hạn dùng', expiryDays: 'Hết hạn sau',
+    days: '{{count}} ngày', password: 'Bảo vệ bằng mật khẩu', passwordPlaceholder: 'Mật khẩu để mở link', proOnly: 'Chỉ có ở gói Pro',
+    submit: 'Rút gọn', saving: 'Đang lưu…', successTitle: 'Link đã sẵn sàng 🎉', successDesc: 'Sao chép hoặc chia sẻ ngay.',
+    viewStats: 'Xem thống kê', createAnother: 'Tạo link khác', removeExpiry: 'Bỏ hạn dùng', removePassword: 'Bỏ mật khẩu',
+    keepPassword: 'Đang có mật khẩu — để trống để giữ nguyên', limitReached: 'Bạn đã dùng hết {{limit}} link miễn phí tháng này.',
+  },
+  stats: {
+    title: 'Thống kê', overview: 'Tổng quan', clicks: 'Lượt nhấp', visitors: 'Người xem', today: 'Hôm nay', total: 'Tổng',
+    daily: 'Lượt nhấp theo ngày', sources: 'Nguồn truy cập', devices: 'Thiết bị', countries: 'Quốc gia', cities: 'Tỉnh / thành',
+    browsers: 'Trình duyệt', os: 'Hệ điều hành', topLinks: 'Link nổi bật', noData: 'Chưa có dữ liệu trong khoảng này.',
+    unknown: 'Không xác định', Direct: 'Truy cập trực tiếp', desktop: 'Máy tính', mobile: 'Điện thoại', tablet: 'Máy tính bảng', bot: 'Bot',
+    range: '{{count}} ngày', year: '1 năm', proRange: 'Thống kê trên 30 ngày cần gói Pro.',
+  },
+  link: {
+    copyLink: 'Sao chép link', qr: 'Mã QR', open: 'Mở link gốc', deleteTitle: 'Xoá link này?',
+    deleteDesc: 'Link {{url}} sẽ ngừng hoạt động ngay và không thể khôi phục.', deleted: 'Đã xoá link.', saved: 'Đã lưu thay đổi.',
+    qrTitle: 'Mã QR', qrShare: 'Chia sẻ ảnh QR', qrColor: 'Màu', qrHint: 'Quét để mở {{url}}',
+  },
+  account: {
+    title: 'Tài khoản', profile: 'Hồ sơ', displayName: 'Tên hiển thị', plan: 'Gói hiện tại', free: 'Miễn phí', pro: 'Pro',
+    proUntil: 'Pro đến {{date}}', upgradeDesc: 'Không giới hạn link, mật khẩu & hạn dùng, thống kê 1 năm.',
+    security: 'Bảo mật', changePassword: 'Đổi mật khẩu', setPassword: 'Đặt mật khẩu', currentPassword: 'Mật khẩu hiện tại',
+    newPassword: 'Mật khẩu mới', confirmPassword: 'Nhập lại mật khẩu mới', passwordChanged: 'Đã đổi mật khẩu.', logoutAll: 'Đăng xuất mọi thiết bị',
+    legal: 'Pháp lý', terms: 'Điều khoản sử dụng', privacy: 'Chính sách bảo mật', report: 'Báo cáo link xấu',
+    deleteAccount: 'Xoá tài khoản', deleteAccountDesc: 'Toàn bộ link và thống kê sẽ bị xoá vĩnh viễn. Hành động này không thể hoàn tác.',
+    deleteConfirm: 'Xoá vĩnh viễn', version: 'Phiên bản {{version}}', vietnamese: 'Tiếng Việt', english: 'English',
+  },
+  billing: {
+    title: 'Nâng cấp Pro', subtitle: 'Thanh toán an toàn qua PayOS (VietQR, ngân hàng nội địa).',
+    months: '{{count}} tháng', perMonth: '{{price}}/tháng', save: 'Tiết kiệm {{pct}}%', pay: 'Thanh toán {{price}}',
+    f1: 'Không giới hạn link', f2: 'Mật khẩu & hạn dùng cho link', f3: 'Thống kê 1 năm + xuất CSV', f4: 'QR có logo & màu thương hiệu',
+    disabled: 'Thanh toán chưa được bật trên máy chủ.', checking: 'Đang kiểm tra thanh toán…', success: 'Chào mừng bạn đến với Gọn Pro! 🎉',
+    history: 'Lịch sử thanh toán', paid: 'Đã thanh toán', pending: 'Đang chờ', cancelled: 'Đã huỷ',
+  },
+}
+
+export default vi
+export type Dict = typeof vi

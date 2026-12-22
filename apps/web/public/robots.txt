@@ -1,0 +1,25 @@
+# Link-preview bots may open everything, so shared short links and bio pages get a preview card.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: TelegramBot
+User-agent: Discordbot
+User-agent: WhatsApp
+Allow: /
+
+# Search engines: public pages only, not every short link.
+User-agent: *
+Allow: /$
+Allow: /blog/
+Allow: /developers
+Allow: /terms
+Allow: /privacy
+Allow: /@
+Allow: /assets/
+Allow: /og.png
+Allow: /favicon.svg
+Disallow: /
+
+Sitemap: https://gon-link.tech/sitemap.xml
