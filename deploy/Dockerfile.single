@@ -14,7 +14,7 @@ ARG VITE_SHORT_HOST
 ARG VITE_RELEASE
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS api
 WORKDIR /src
 COPY backend/src/Gon.ServiceDefaults/Gon.ServiceDefaults.csproj src/Gon.ServiceDefaults/
 COPY backend/src/Gon.AuthService/Gon.AuthService.csproj src/Gon.AuthService/
