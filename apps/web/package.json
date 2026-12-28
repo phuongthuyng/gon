@@ -14,7 +14,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^6.0.0",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@hookform/resolvers": "^7.0.13",
     "@marsidev/react-turnstile": "^1.7.0",
